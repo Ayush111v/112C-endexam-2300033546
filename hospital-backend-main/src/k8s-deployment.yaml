@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hms-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hms-backend
+  template:
+    metadata:
+      labels:
+        app: hms-backend
+    spec:
+      containers:
+        - name: hms-backend
+          image: yourhubuser/hms-backend:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/hmsdb
+            - name: SPRING_DATASOURCE_USERNAME
+              value: hms
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: hms_pass
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hms-backend-svc
+spec:
+  selector:
+    app: hms-backend
+  type: NodePort
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30080
